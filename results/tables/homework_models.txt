@@ -1,0 +1,33 @@
+
+TRACK raw  (train n=60,000)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+sklearn logreg                 99.30     99.77   98.59   99.17    99.50      35     213
+HW2 logreg                     99.32     99.88   98.53   99.20    99.50      18     222
+CART forest (src.tree)         99.61     99.89   99.19   99.54    99.74      17     122
+HW1 forest (ID3+median)        97.13     94.56   98.97   96.71    97.63     859     155
+Adam net (src.nn)              99.63     99.91   99.23   99.57    99.82      14     116
+HW3 net (layers+SGD)           99.61     99.93   99.16   99.55    99.77      10     126
+  HW1 metrics agree with src.evaluate: True
+
+TRACK normalized  (train n=60,000)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+sklearn logreg                 77.85     81.72   62.01   70.52    79.03    2091    5728
+HW2 logreg                     78.13     81.73   62.83   71.04    78.03    2117    5605
+CART forest (src.tree)         79.42     87.23   60.69   71.58    81.01    1340    5927
+HW1 forest (ID3+median)        77.23     77.99   65.05   70.93    78.74    2768    5270
+Adam net (src.nn)              79.60     79.77   69.98   74.56    85.68    2676    4526
+HW3 net (layers+SGD)           79.67     81.91   67.26   73.87    85.34    2240    4936
+  HW1 metrics agree with src.evaluate: True
+
+TRACK hard  (train n=60,000)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+sklearn logreg                 73.52     65.91   45.99   54.18    67.22    2483    5637
+HW2 logreg                     73.59     66.15   45.89   54.19    67.65    2451    5647
+CART forest (src.tree)         73.80     65.42   48.86   55.94    71.92    2696    5337
+HW1 forest (ID3+median)        70.95     57.99   53.14   55.46    68.94    4017    4891
+Adam net (src.nn)              75.25     64.12   61.93   63.01    79.74    3617    3973
+HW3 net (layers+SGD)           70.51     55.58   66.52   60.56    77.30    5549    3494
+  HW1 metrics agree with src.evaluate: True

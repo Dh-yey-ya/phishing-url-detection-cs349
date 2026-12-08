@@ -1,0 +1,33 @@
+==============================================================================
+PhiUSIIL COLLECTION-ARTIFACT AUDIT
+==============================================================================
+URLs after de-duplication : 235,370  (legitimate 134,850 / phishing 100,520)
+duplicates removed        : 425
+
+-- 1. surface-form prefixes --------------------------------------------------
+prefix                  legitimate    phishing
+https://                   100.00%      48.63%
+http://                      0.00%      51.37%
+https://www.               100.00%       2.43%
+http://www.                  0.00%      39.07%
+
+-- 2. URL structure ----------------------------------------------------------
+has a path or query          0.00%      28.36%
+mean URL length              27.2        46.2
+max URL length                 58        6097
+
+-- 3. a ONE-LINE rule that needs no machine learning -------------------------
+   rule: "URL does not start with https://www."  =>  predict PHISHING
+   accuracy  98.96%   precision 100.00%   recall  97.57%
+   false positives: 0   false negatives: 2445
+
+-- 4. what each evaluation track does about it -------------------------------
+   raw         n=235,370  phishing= 42.71%  same rule now scores  98.96% accuracy
+   normalized  n=235,370  phishing= 42.71%  same rule now scores  42.71% accuracy
+   hard        n=205,454  phishing= 34.38%  same rule now scores  34.38% accuracy
+
+READING: on the raw track a single hand-written string test is already
+within ~1 point of any model we could train, so raw-track scores say
+almost nothing about phishing detection. The 'hard' track removes both
+artifacts and is the honest comparison used for the project's claims.
+==============================================================================

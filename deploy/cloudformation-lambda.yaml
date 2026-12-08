@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Phishing URL Checker (CS 349) - AWS Lambda behind a public Function URL.
+  Deploys the Flask demo as a single function; no VPC, no load balancer and no
+  always-on compute, so an idle demo costs nothing.
+
+Parameters:
+  CodeBucket:
+    Type: String
+    Description: S3 bucket holding the deployment zip.
+  CodeKey:
+    Type: String
+    Default: phishing-url-checker-lambda.zip
+    Description: S3 key of the deployment zip.
+  MemorySize:
+    Type: Number
+    Default: 1024
+    MinValue: 512
+    MaxValue: 3008
+    Description: >
+      MB of memory. CPU scales with memory on Lambda, so 1024 MB loads NumPy
+      and the model bundle noticeably faster than the 128 MB default.
+  LogRetentionDays:
+    Type: Number
+    Default: 14
+    Description: Days to keep CloudWatch logs, so log storage cannot creep up.
+
+Resources:
+  FunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${AWS::StackName}-app"
+      RetentionInDays: !Ref LogRetentionDays
+
+  Function:
+    Type: AWS::Lambda::Function
+    DependsOn: LogGroup
+    Properties:
+      FunctionName: !Sub "${AWS::StackName}-app"
+      Description: Phishing URL checker demo (CS 349)
+      Runtime: python3.12
+      Architectures: [x86_64]
+      Handler: lambda_handler.handler
+      Role: !GetAtt FunctionRole.Arn
+      MemorySize: !Ref MemorySize
+      Timeout: 30
+      Code:
+        S3Bucket: !Ref CodeBucket
+        S3Key: !Ref CodeKey
+      Environment:
+        Variables:
+          PYTHONUNBUFFERED: "1"
+
+  # --- Public entry point: HTTP API ---------------------------------------
+  # Some accounts refuse anonymous Lambda Function URLs (AuthType NONE) even
+  # with a correct resource policy. An HTTP API works there because invoke
+  # permission is granted to the API Gateway service principal rather than to
+  # "*", so it is the default public front door here.
+  HttpApi:
+    Type: AWS::ApiGatewayV2::Api
+    Properties:
+      Name: !Sub "${AWS::StackName}-api"
+      Description: Public HTTPS entry point for the phishing URL checker demo.
+      ProtocolType: HTTP
+      CorsConfiguration:
+        AllowOrigins: ["*"]
+        AllowMethods: ["GET", "POST"]
+        AllowHeaders: ["content-type"]
+
+  HttpApiIntegration:
+    Type: AWS::ApiGatewayV2::Integration
+    Properties:
+      ApiId: !Ref HttpApi
+      IntegrationType: AWS_PROXY
+      IntegrationUri: !GetAtt Function.Arn
+      PayloadFormatVersion: "2.0"
+      TimeoutInMillis: 30000
+
+  HttpApiRoute:
+    Type: AWS::ApiGatewayV2::Route
+    Properties:
+      ApiId: !Ref HttpApi
+      RouteKey: "$default"
+      Target: !Sub "integrations/${HttpApiIntegration}"
+
+  HttpApiStage:
+    Type: AWS::ApiGatewayV2::Stage
+    Properties:
+      ApiId: !Ref HttpApi
+      StageName: "$default"
+      AutoDeploy: true
+
+  HttpApiPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Function.Arn
+      Action: lambda:InvokeFunction
+      Principal: apigateway.amazonaws.com
+      SourceArn: !Sub "arn:${AWS::Partition}:execute-api:${AWS::Region}:${AWS::AccountId}:${HttpApi}/*"
+
+  FunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt Function.Arn
+      # Public demo: anyone with the link can call it. Switch to AWS_IAM to
+      # require signed requests.
+      AuthType: NONE
+      Cors:
+        AllowOrigins: ["*"]
+        AllowMethods: ["GET", "POST"]
+        AllowHeaders: ["content-type"]
+
+  UrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt Function.Arn
+      Action: lambda:InvokeFunctionUrl
+      Principal: "*"
+      FunctionUrlAuthType: NONE
+
+Outputs:
+  DemoUrl:
+    Description: Public HTTPS URL of the demo (API Gateway HTTP API).
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.${AWS::URLSuffix}"
+  FunctionUrlAlternative:
+    Description: >
+      Lambda Function URL. Works only if the account permits anonymous
+      function URLs; some accounts return 403 regardless of the policy.
+    Value: !GetAtt FunctionUrl.FunctionUrl
+  FunctionName:
+    Value: !Ref Function
+  LogGroupName:
+    Value: !Ref LogGroup

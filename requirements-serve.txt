@@ -1,0 +1,6 @@
+# Runtime-only dependencies for the web demo.
+# Training needs scikit-learn/pandas/matplotlib/scipy; serving does not:
+# src/serving.py scores with plain NumPy, which keeps the image small.
+flask>=3.0
+gunicorn>=21.2
+numpy>=1.26

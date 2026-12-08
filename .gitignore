@@ -1,0 +1,24 @@
+# Datasets: re-downloadable with scripts/00_download_data.py
+data/
+
+# Large trained-model pickles. The 3.5 MB serving bundle the AWS demo
+# needs (models/serving.npz + serving_meta.json) is committed.
+models/*.pkl
+
+# Build artifacts: Lambda zips, headless-Chrome profile, scratch renders
+build/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

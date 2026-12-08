@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phishing URL Checker - CS 349</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#272b35; --txt:#e8eaf0; --mut:#9aa3b2;
+    --accent:#6ea8fe; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --high:#ff6b6b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 20px 72px}
+  header h1{font-size:25px;margin:0 0 6px;letter-spacing:-.02em}
+  header p{color:var(--mut);margin:0 0 26px;font-size:14px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+  form{display:flex;gap:10px;flex-wrap:wrap}
+  input[type=url],input[type=text]{flex:1 1 320px;min-width:0;background:#0d1016;color:var(--txt);
+    border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px;font-family:inherit}
+  input:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+  button{background:var(--accent);color:#0b0d12;border:0;border-radius:8px;padding:12px 20px;
+    font-size:15px;font-weight:650;cursor:pointer}
+  button:hover{filter:brightness(1.08)} button:disabled{opacity:.6;cursor:default}
+  .examples{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap}
+  .examples button{background:transparent;color:var(--mut);border:1px solid var(--line);
+    font-size:12.5px;font-weight:450;padding:6px 11px;border-radius:999px}
+  .examples button:hover{color:var(--txt);border-color:var(--accent)}
+  #out{margin-top:22px;display:none}
+  .verdict{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .score{--p:0;position:relative;width:104px;height:104px;border-radius:50%;flex:none;
+    background:conic-gradient(var(--c) calc(var(--p)*1%), #222733 0);
+    display:grid;place-items:center}
+  .score::after{content:"";position:absolute;inset:9px;background:var(--panel);border-radius:50%}
+  .score span{position:relative;z-index:1;font-size:27px;font-weight:700}
+  .vtext h2{margin:0 0 4px;font-size:19px}
+  .vtext p{margin:0;color:var(--mut);font-size:13.5px}
+  .host{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;
+    color:var(--accent);word-break:break-all}
+  h3{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);
+     margin:26px 0 10px;font-weight:600}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+  td.num{font-family:ui-monospace,Consolas,monospace;text-align:right}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:650}
+  .pill.yes{background:rgba(248,81,73,.15);color:var(--bad)}
+  .pill.no{background:rgba(63,185,80,.13);color:var(--ok)}
+  ul.flags{list-style:none;margin:0;padding:0}
+  ul.flags li{border-left:2px solid var(--warn);padding:7px 0 7px 13px;margin-bottom:9px}
+  ul.flags b{display:block;font-size:13.5px}
+  ul.flags small{color:var(--mut);font-size:12.5px}
+  .none{color:var(--mut);font-size:13.5px;margin:0}
+  .note{margin-top:26px;border:1px solid var(--line);border-radius:10px;padding:16px 18px;
+    background:#13161d;color:var(--mut);font-size:12.8px;line-height:1.6}
+  .note b{color:var(--txt)}
+  .err{color:var(--bad);font-size:13.5px;margin-top:12px}
+  footer{margin-top:30px;color:var(--mut);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Phishing URL Checker</h1>
+    <p>CS&nbsp;349 project &mdash; a from-scratch random forest and character n-gram
+       neural network, judging a URL from its text alone.</p>
+  </header>
+
+  <div class="panel">
+    <form id="f">
+      <input id="u" type="text" placeholder="Paste a URL, e.g. http://example-login.tk/verify"
+             autocomplete="off" spellcheck="false" required>
+      <button type="submit" id="go">Check</button>
+    </form>
+    <div class="examples">
+      {% for url, why in examples %}
+        <button type="button" data-url="{{ url }}" title="{{ why }}">{{ why }}</button>
+      {% endfor %}
+    </div>
+    <div class="err" id="err" hidden></div>
+  </div>
+
+  <div id="out" class="panel">
+    <div class="verdict">
+      <div class="score" id="ring"><span id="scoreTxt">0</span></div>
+      <div class="vtext">
+        <h2 id="headline">&nbsp;</h2>
+        <p id="sub">&nbsp;</p>
+        <p style="margin-top:6px">scored hostname: <span class="host" id="host"></span></p>
+      </div>
+    </div>
+
+    <h3>Model scores</h3>
+    <table>
+      <thead><tr><th>model</th><th class="num">score</th><th class="num">threshold</th><th>flags?</th></tr></thead>
+      <tbody id="models"></tbody>
+    </table>
+
+    <h3>Checkable red flags in the full URL</h3>
+    <ul class="flags" id="flags"></ul>
+    <p class="none" id="noflags" hidden>No rule-based red flags found in the URL text.</p>
+  </div>
+
+  <div class="note">
+    <b>What this is and is not.</b> The models read the hostname only &mdash; no page
+    content, no WHOIS, no blocklist lookup. At the operating point shown they reach
+    about <b>{{ stats.precision }}% precision</b> and <b>{{ stats.recall }}% recall</b>
+    on held-out data (ROC-AUC {{ stats.auc }}%), so <b>more than half of phishing
+    domains slip through</b> and roughly one in twenty legitimate sites is flagged.
+    Treat the score as a prompt to look closer, never as a verdict. A clean score is
+    not permission to enter a password.
+  </div>
+
+  <footer>{{ stats.trees }} trees &middot; {{ stats.vocab }} character n-grams &middot;
+    trained on PhiUSIIL (UCI, CC&nbsp;BY&nbsp;4.0)</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const BAND={
+  minimal:{c:"#3fb950",h:"Looks ordinary",s:"Nothing in the hostname stands out."},
+  low:{c:"#3fb950",h:"Probably fine",s:"Slightly unusual, but below the alert threshold."},
+  elevated:{c:"#d29922",h:"Suspicious",s:"Above the alert threshold. Check the domain carefully."},
+  high:{c:"#f85149",h:"Very suspicious",s:"Strongly resembles phishing hostnames in training data."}
+};
+function row(name,m){
+  return `<tr><td>${name}</td><td class="num">${(m.probability*100).toFixed(1)}</td>`+
+         `<td class="num">${(m.threshold*100).toFixed(1)}</td>`+
+         `<td><span class="pill ${m.flagged?'yes':'no'}">${m.flagged?'flagged':'clear'}</span></td></tr>`;
+}
+async function check(url){
+  const btn=$("#go"); btn.disabled=true; btn.textContent="Checking...";
+  $("#err").hidden=true;
+  try{
+    const r=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},
+                                      body:JSON.stringify({url})});
+    const d=await r.json();
+    if(!r.ok) throw new Error(d.error||"request failed");
+    const b=BAND[d.band];
+    $("#ring").style.setProperty("--p",d.score);
+    $("#ring").style.setProperty("--c",b.c);
+    $("#scoreTxt").textContent=d.score;
+    $("#headline").textContent=b.h; $("#headline").style.color=b.c;
+    $("#sub").textContent=b.s;
+    $("#host").textContent=d.hostname;
+    $("#models").innerHTML=row("random forest (hand features)",d.models.forest)+
+                           row("neural net (char n-grams)",d.models.charnn)+
+                           row("ensemble (average)",d.models.ensemble);
+    const fl=$("#flags");
+    fl.innerHTML=d.signals.map(s=>`<li><b>${s.label}</b><small>${s.detail}</small></li>`).join("");
+    $("#noflags").hidden = d.signals.length>0;
+    $("#out").style.display="block";
+  }catch(e){ $("#err").textContent=e.message; $("#err").hidden=false; }
+  finally{ btn.disabled=false; btn.textContent="Check"; }
+}
+$("#f").addEventListener("submit",e=>{e.preventDefault();check($("#u").value.trim());});
+document.querySelectorAll(".examples button").forEach(b=>
+  b.addEventListener("click",()=>{$("#u").value=b.dataset.url;check(b.dataset.url);}));
+</script>
+</body>
+</html>

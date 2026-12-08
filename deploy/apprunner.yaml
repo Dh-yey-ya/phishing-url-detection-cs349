@@ -1,0 +1,17 @@
+# AWS App Runner build config, used when deploying from a source repository
+# rather than from a pre-built ECR image.
+version: 1.0
+runtime: python311
+build:
+  commands:
+    build:
+      - pip install -r requirements-serve.txt
+run:
+  runtime-version: 3.11
+  command: gunicorn --bind 0.0.0.0:8080 --workers 2 --threads 4 app.app:app
+  network:
+    port: 8080
+    env: PORT
+  env:
+    - name: PYTHONUNBUFFERED
+      value: "1"

@@ -1,0 +1,59 @@
+{
+  "as-collected/my_forest @tuned": {
+    "accuracy": 0.3637666666666667,
+    "precision": 0.31699359568212027,
+    "recall": 0.787,
+    "f1": 0.4519482011083355,
+    "specificity": 0.15215,
+    "fpr": 0.84785,
+    "tp": 7870,
+    "fp": 16957,
+    "tn": 3043,
+    "fn": 2130,
+    "roc_auc": 0.3579729425
+  },
+  "as-collected/charnn @tuned": {
+    "accuracy": 0.35756666666666664,
+    "precision": 0.30806805480813015,
+    "recall": 0.7442,
+    "f1": 0.4357525543812395,
+    "specificity": 0.16425,
+    "fpr": 0.83575,
+    "tp": 7442,
+    "fp": 16715,
+    "tn": 3285,
+    "fn": 2558,
+    "roc_auc": 0.420704805
+  },
+  "structure-matched/my_forest @tuned": {
+    "accuracy": 0.7223666666666667,
+    "precision": 0.5700864021474709,
+    "recall": 0.6796,
+    "f1": 0.6200447059896902,
+    "specificity": 0.74375,
+    "fpr": 0.25625,
+    "tp": 6796,
+    "fp": 5125,
+    "tn": 14875,
+    "fn": 3204,
+    "roc_auc": 0.6860912375
+  },
+  "structure-matched/charnn @tuned": {
+    "accuracy": 0.5712666666666667,
+    "precision": 0.40790320504569444,
+    "recall": 0.6338,
+    "f1": 0.4963583679223119,
+    "specificity": 0.54,
+    "fpr": 0.46,
+    "tp": 6338,
+    "fp": 9200,
+    "tn": 10800,
+    "fn": 3662,
+    "roc_auc": 0.642505345
+  },
+  "openphish_recall": {
+    "n": 299,
+    "forest": 0.9565217391304348,
+    "charnn": 0.9364548494983278
+  }
+}

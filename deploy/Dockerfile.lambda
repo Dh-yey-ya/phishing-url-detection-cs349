@@ -1,0 +1,12 @@
+# Container image for AWS Lambda (used with a Function URL).
+FROM public.ecr.aws/lambda/python:3.12
+
+COPY requirements-serve.txt .
+RUN pip install --no-cache-dir -r requirements-serve.txt -t "${LAMBDA_TASK_ROOT}"
+
+COPY src/__init__.py src/features.py src/serving.py ${LAMBDA_TASK_ROOT}/src/
+COPY app ${LAMBDA_TASK_ROOT}/app
+COPY models/serving.npz models/serving_meta.json ${LAMBDA_TASK_ROOT}/models/
+COPY deploy/lambda_handler.py ${LAMBDA_TASK_ROOT}/
+
+CMD ["lambda_handler.handler"]

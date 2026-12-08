@@ -1,0 +1,90 @@
+
+TRACK raw  (train n=164,759, 150 trees, max_depth=18)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+majority                       57.29      0.00    0.00    0.00    50.00       0   15078
+one-rule                       98.43    100.00   96.31   98.12    98.16       0     556
+logreg                         99.29     99.84   98.51   99.17    99.50      24     225
+logreg @tuned                  99.31     99.81   98.57   99.19    99.50      28     216
+my_tree                        99.58     99.84   99.18   99.51    99.61      24     124
+my_tree @tuned                 99.58     99.88   99.14   99.51    99.61      18     129
+my_forest                      99.60     99.96   99.10   99.53    99.79       6     135
+my_forest @tuned               99.60     99.89   99.18   99.53    99.79      17     123
+sklearn_forest                 99.61     99.95   99.12   99.54    99.77       7     132
+sklearn_forest @tuned          99.60     99.84   99.22   99.53    99.77      24     117
+my_forest @recall95            98.00    100.00   95.32   97.60    99.79       0     706
+  my_forest OOB accuracy = 0.9964 | my_tree best depth = 24 | fit: mine 71.7s vs sklearn 5.6s
+
+  top 12 features (my_forest):
+    is_https                 0.2455
+    n_slashes                0.1939
+    path_length              0.1332
+    n_digits                 0.0725
+    digit_ratio              0.0715
+    n_special                0.0519
+    url_length               0.0420
+    host_digit_ratio         0.0394
+    n_tokens                 0.0200
+    has_path                 0.0168
+    path_entropy             0.0145
+    host_entropy             0.0136
+
+TRACK normalized  (train n=164,759, 150 trees, max_depth=18)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+majority                       57.29      0.00    0.00    0.00    50.00       0   15078
+one-rule                       42.71     42.71  100.00   59.85    50.00   20227       0
+logreg                         78.05     97.41   49.93   66.02    78.95     200    7549
+logreg @tuned                  78.17     82.87   61.61   70.68    78.95    1920    5788
+my_tree                        78.71     96.50   52.04   67.62    78.54     285    7231
+my_tree @tuned                 78.38     84.72   60.24   70.41    78.54    1638    5995
+my_forest                      78.23     99.06   49.50   66.02    81.19      71    7614
+my_forest @tuned               79.15     85.11   62.04   71.77    81.19    1637    5723
+sklearn_forest                 78.68     98.34   50.94   67.11    80.59     130    7398
+sklearn_forest @tuned          79.01     84.96   61.79   71.55    80.59    1649    5761
+my_forest @recall95            50.11     45.95   95.36   62.01    81.19   16915     700
+  my_forest OOB accuracy = 0.9303 | my_tree best depth = 28 | fit: mine 65.5s vs sklearn 5.2s
+
+  top 12 features (my_forest):
+    n_slashes                0.2023
+    n_special                0.1413
+    path_length              0.1349
+    url_length               0.0690
+    n_tokens                 0.0686
+    n_digits                 0.0663
+    digit_ratio              0.0607
+    letter_ratio             0.0382
+    n_dots                   0.0323
+    tld_length               0.0313
+    risky_tld                0.0284
+    host_digit_ratio         0.0228
+
+TRACK hard  (train n=143,083, 150 trees, max_depth=18)
+model                           acc%     prec%    rec%     F1%     AUC%      FP      FN
+---------------------------------------------------------------------------------------
+majority                       65.96      0.00    0.00    0.00    50.00       0   10437
+one-rule                       34.04     34.04  100.00   50.79    50.00   20224       0
+logreg                         75.03     88.28   30.74   45.60    67.24     426    7229
+logreg @tuned                  73.83     66.94   45.67   54.30    67.24    2354    5670
+my_tree                        75.30     89.76   30.99   46.07    68.74     369    7203
+my_tree @tuned                 72.24     62.34   46.62   53.35    68.74    2939    5571
+my_forest                      74.74     96.67   26.72   41.87    71.91      96    7648
+my_forest @tuned               73.80     65.34   49.04   56.03    71.91    2715    5319
+sklearn_forest                 75.31     94.90   29.03   44.46    71.18     163    7407
+sklearn_forest @tuned          73.67     65.35   48.20   55.48    71.18    2667    5406
+my_forest @recall95            40.35     35.76   94.43   51.87    71.91   17707     581
+  my_forest OOB accuracy = 0.9057 | my_tree best depth = 24 | fit: mine 65.0s vs sklearn 4.4s
+
+  top 12 features (my_forest):
+    digit_ratio              0.1206
+    n_digits                 0.1079
+    host_digit_ratio         0.0929
+    host_length              0.0875
+    n_dots                   0.0857
+    tld_length               0.0790
+    url_length               0.0748
+    n_subdomains             0.0711
+    n_tokens                 0.0519
+    host_entropy             0.0448
+    n_special                0.0446
+    risky_tld                0.0405
