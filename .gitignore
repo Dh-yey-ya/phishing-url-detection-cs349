@@ -22,3 +22,6 @@ env/
 Thumbs.db
 .vscode/
 .idea/
+
+# Stray PDF exports dropped in the project root; the reports live in docs/
+/*.pdf
